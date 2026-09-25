@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67637d9c14ffc274da9bb4935d2136bc, type: 3}
+  m_Name: New Obj Data Base SO
+  m_EditorClassIdentifier: Assembly-CSharp::ObjDataBaseSO
+  objectsData:
+  - Name: Floor
+    ID: 0
+    Size: {x: 1, y: 1}
+    Prefab: {fileID: 4393261025486039428, guid: ae5bea663422dd340bdcb268f296919e, type: 3}
+    GeneratesIncome: 0
+    BaseIncome: 0
+    spriteIcon: {fileID: 1018628356150516601, guid: 515f21ca6a4416945bc8ca2411786522, type: 3}
+    MaxLevel: 10
+    UpgradeCost: 100
+    IncomeMultiplier: 1.5
+  - Name: Lab
+    ID: 1
+    Size: {x: 2, y: 1}
+    Prefab: {fileID: 4046435577400154511, guid: c2e86001aaed5f3498c3d38e6cf1904f, type: 3}
+    GeneratesIncome: 1
+    BaseIncome: 15
+    spriteIcon: {fileID: -7145571646331108163, guid: 72c9bbb2bd8a83f4e93fb1b16f3b28ff, type: 3}
+    MaxLevel: 10
+    UpgradeCost: 100
+    IncomeMultiplier: 1.5
+  - Name: Cat
+    ID: 2
+    Size: {x: 1, y: 1}
+    Prefab: {fileID: 4046435577400154511, guid: 482730472f98a324e8bb2cca318da17f, type: 3}
+    GeneratesIncome: 0
+    BaseIncome: 15
+    spriteIcon: {fileID: 4354462713753789754, guid: b5c5a08211ab85f43b3a3d30976e14c6, type: 3}
+    MaxLevel: 10
+    UpgradeCost: 100
+    IncomeMultiplier: 2.2
+  - Name: Drill
+    ID: 3
+    Size: {x: 2, y: 2}
+    Prefab: {fileID: 4046435577400154511, guid: d01b6c5cc5008c7468440aabb7592564, type: 3}
+    GeneratesIncome: 1
+    BaseIncome: 25
+    spriteIcon: {fileID: -3824124159647897544, guid: 0cecd6b5a49a4044590afd9250fbacb7, type: 3}
+    MaxLevel: 10
+    UpgradeCost: 100
+    IncomeMultiplier: 2.2
