@@ -54,4 +54,15 @@ public class GameController : MonoBehaviour
         MoneyRs += amount;
         moneyRsText.text = MoneyRs.ToString();
     }
+    
+    public bool HasEnoughMoney(int cost)
+    {
+        if (cost < MoneyCh)
+            return true;
+        return false;
+    }
+    public void SpendMoney(int cost)
+    {
+        MoneyCh -= cost;
+    }
 }

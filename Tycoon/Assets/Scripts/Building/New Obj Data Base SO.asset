@@ -23,7 +23,7 @@ MonoBehaviour:
     MaxLevel: 10
     UpgradeCost: 100
     IncomeMultiplier: 1.5
-  - Name: Lab
+  - Name: Laboratory
     ID: 1
     Size: {x: 2, y: 1}
     Prefab: {fileID: 4046435577400154511, guid: c2e86001aaed5f3498c3d38e6cf1904f, type: 3}

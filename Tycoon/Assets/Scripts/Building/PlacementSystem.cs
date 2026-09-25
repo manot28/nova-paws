@@ -1,12 +1,10 @@
-using NUnit.Framework;
 using System;
-using System.Collections.Generic;
-using UnityEditor.Rendering;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class PlacementSystem : MonoBehaviour
 {
+    public event Action<int> OnObjectPlaced;
+
     [SerializeField] private PointerInput pInput;
     [SerializeField] private Grid grid;
     [SerializeField] private ObjDataBaseSO database;
@@ -18,10 +16,15 @@ public class PlacementSystem : MonoBehaviour
 
     [SerializeField] private ObjectPlacer objPlacer;
     [SerializeField] private GameManager gameManager;
+
+    [Header("Mobile Confirmation Controls")]
+    [SerializeField] private GameObject confirmationPanel; // Panel containing Confirm and Cancel buttons
+
     private int currentObjID;
     private bool isPlacing;
 
     iBuildingState buildingState;
+
     private void Start()
     {
         floorData = new();
@@ -36,6 +39,8 @@ public class PlacementSystem : MonoBehaviour
         isPlacing = true;
 
         gridVisial.SetActive(true);
+        if (confirmationPanel != null) confirmationPanel.SetActive(true);
+
         buildingState = new PlacementState(ID,
                                            grid,
                                            previewSys,
@@ -43,8 +48,9 @@ public class PlacementSystem : MonoBehaviour
                                            floorData,
                                            furnData,
                                            objPlacer);
-        pInput.OnClicked += PlaceStructure;
-        pInput.OnExit += StopPlacement;
+
+        // Mobile adjustment: Removed pInput.OnClicked binding so tapping doesn't auto-place
+        pInput.OnExit += CancelPlacement;
     }
 
     public void StartRemoving()
@@ -52,52 +58,76 @@ public class PlacementSystem : MonoBehaviour
         StopPlacement();
         isPlacing = false;
         gridVisial.SetActive(true);
+        if (confirmationPanel != null) confirmationPanel.SetActive(true);
+
         buildingState = new RemovingState(grid, previewSys, floorData, furnData, objPlacer);
-        pInput.OnClicked += PlaceStructure;
-        pInput.OnExit += StopPlacement;
+
+        pInput.OnExit += CancelPlacement;
     }
-    public void PlaceStructure()
+
+    public void ConfirmPlacement()
     {
-        if (pInput.IsPointerOverUI())
-            return;
+        if (buildingState == null) return;
 
         if (isPlacing && !gameManager.HasObject(currentObjID))
             return;
 
-        Vector3 pointerPos = pInput.GetSelectedMapPos();
-        Vector3Int gridPos = grid.WorldToCell(pointerPos);
+        // Place at the saved preview coordinate instead of reading current touch position
+        bool success = buildingState.OnAction(currentPreviewGridPos);
 
-        bool success = buildingState.OnAction(gridPos);
         if (success && isPlacing)
         {
+            int placedID = currentObjID;
             gameManager.UseObj(currentObjID);
+            OnObjectPlaced?.Invoke(placedID);
+
             if (!gameManager.HasObject(currentObjID))
                 StopPlacement();
         }
+    }
+
+    // Call this public method from your UI "Cancel / Close" Button OnClick() event
+    public void CancelPlacement()
+    {
+        StopPlacement();
     }
 
     private void StopPlacement()
     {
         if (buildingState == null)
             return;
+
         gridVisial.SetActive(false);
+        if (confirmationPanel != null) confirmationPanel.SetActive(false);
+
         buildingState.EndState();
-        pInput.OnClicked -= PlaceStructure;
-        pInput.OnExit -= StopPlacement;
+        pInput.OnExit -= CancelPlacement;
         lastDetectedPos = Vector3Int.zero;
         buildingState = null;
     }
 
-    void Update()
+    private Vector3Int currentPreviewGridPos; // Stores the active placement coordinate
+
+  void Update()
+{
+    if (buildingState == null)
+        return;
+
+    // Check if the screen is actively being touched/clicked
+    bool isInputActive = Input.touchCount > 0 || Input.GetMouseButton(0);
+
+    // Only update preview position while actively dragging/touching outside UI
+    if (isInputActive && !pInput.IsPointerOverUI())
     {
-        if( buildingState == null)
-            return;
         Vector3 pointerPos = pInput.GetSelectedMapPos();
         Vector3Int gridPos = grid.WorldToCell(pointerPos);
-        if(lastDetectedPos != gridPos)
+
+        if (lastDetectedPos != gridPos)
         {
             buildingState.UpdateState(gridPos);
             lastDetectedPos = gridPos;
+            currentPreviewGridPos = gridPos; // Keep track of last dragged location
         }
     }
-} 
+}
+}

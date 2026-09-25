@@ -5,12 +5,16 @@ public class BuildingUI : MonoBehaviour
 {
     [SerializeField] private GameManager gameManager;
     [SerializeField] private ObjDataBaseSO database;
-    [SerializeField] private Transform content;
+
+    [Header("Tab Containers")]
+    [SerializeField] private Transform incomeContent;    // Container for GeneratesIncome == true
+    [SerializeField] private Transform nonIncomeContent; // Container for GeneratesIncome == false
+
     [SerializeField] private BuildingButtonUI buttonPref;
+
     void Start()
     {
         gameManager.OnObjectAmountChanged += UpdateObj;
-
         CreateInitialButtons();
     }
 
@@ -21,16 +25,21 @@ public class BuildingUI : MonoBehaviour
 
     private void CreateInitialButtons()
     {
-        foreach(ObjectData obj in database.objectsData)
+        foreach (ObjectData obj in database.objectsData)
         {
-            if(gameManager.GetObjAmount(obj.ID) > 0)
+            if (gameManager.GetObjAmount(obj.ID) > 0)
                 CreateButton(obj);
         }
     }
 
     private void CreateButton(ObjectData obj)
     {
-        BuildingButtonUI button = Instantiate(buttonPref, content);
+        // Choose target parent container based on GeneratesIncome
+        Transform parentContainer = obj.GeneratesIncome ? incomeContent : nonIncomeContent;
+
+        if (parentContainer == null) return;
+
+        BuildingButtonUI button = Instantiate(buttonPref, parentContainer);
         button.Setup(obj.ID, obj.spriteIcon, obj.Name, gameManager.GetObjAmount(obj.ID));
     }
 
@@ -41,10 +50,20 @@ public class BuildingUI : MonoBehaviour
 
     private void RefreshMenu()
     {
-        foreach (Transform child in content)
-            Destroy(child.gameObject);
+        // Clear both tab contents
+        if (incomeContent != null)
+        {
+            foreach (Transform child in incomeContent)
+                Destroy(child.gameObject);
+        }
 
-        foreach(ObjectData obj in database.objectsData)
+        if (nonIncomeContent != null)
+        {
+            foreach (Transform child in nonIncomeContent)
+                Destroy(child.gameObject);
+        }
+
+        foreach (ObjectData obj in database.objectsData)
         {
             if (gameManager.GetObjAmount(obj.ID) > 0)
                 CreateButton(obj);
