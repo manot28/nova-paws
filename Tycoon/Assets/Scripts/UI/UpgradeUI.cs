@@ -4,40 +4,54 @@ using UnityEngine;
 public class UpgradeUI : MonoBehaviour
 {
     [SerializeField] private PlacementSystem placementSystem;
-    [SerializeField] private ObjDataBaseSO database;
     [SerializeField] private Transform content;
     [SerializeField] private UpgradePrefabUI buttonPref;
-    private int nextInstanceID = 0;
+
+    // Direct mapping of World Building GameObjects to their UI Elements
+    private Dictionary<GameObject, UpgradePrefabUI> activeUpgradeButtons = new();
+
     private void Start()
     {
         if (placementSystem != null)
-            placementSystem.OnObjectPlaced += OnBuildingPlaced;
+        {
+            placementSystem.OnObjectPlacedInWorld += OnBuildingPlaced;
+            placementSystem.OnObjectRemovedFromWorld += OnBuildingRemoved;
+        }
     }
 
     private void OnDestroy()
     {
         if (placementSystem != null)
-            placementSystem.OnObjectPlaced -= OnBuildingPlaced;
-    }
-
-    // Handles object placement
-    private void OnBuildingPlaced(int objID)
-    {
-        ObjectData objData = database.objectsData.Find(data => data.ID == objID);
-
-        if (objData == null)
-            return;
-
-        if (objData.GeneratesIncome)
         {
-            CreateUpgradeButton(objData, nextInstanceID); 
-            nextInstanceID++;
+            placementSystem.OnObjectPlacedInWorld -= OnBuildingPlaced;
+            placementSystem.OnObjectRemovedFromWorld -= OnBuildingRemoved;
         }
     }
 
-    private void CreateUpgradeButton(ObjectData objData, int instanceID)
+    private void OnBuildingPlaced(GameObject buildingObj)
     {
-        UpgradePrefabUI button = Instantiate(buttonPref, content);
-        button.Setup(objData, instanceID);
+        if (buildingObj == null) return;
+
+        BuildingIncomeController incomeController = buildingObj.GetComponent<BuildingIncomeController>();
+
+        // Only add buildings that generate income
+        if (incomeController != null && incomeController.Data != null && incomeController.Data.GeneratesIncome)
+        {
+            UpgradePrefabUI buttonInstance = Instantiate(buttonPref, content);
+            buttonInstance.Setup(incomeController);
+
+            activeUpgradeButtons.Add(buildingObj, buttonInstance);
+        }
+    }
+
+    private void OnBuildingRemoved(GameObject buildingObj)
+    {
+        if (buildingObj == null) return;
+
+        if (activeUpgradeButtons.TryGetValue(buildingObj, out UpgradePrefabUI uiPrefab))
+        {
+            Destroy(uiPrefab.gameObject);
+            activeUpgradeButtons.Remove(buildingObj);
+        }
     }
 }

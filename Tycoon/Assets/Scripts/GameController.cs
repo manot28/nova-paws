@@ -1,14 +1,13 @@
 using UnityEngine;
 using TMPro;
+
 public class GameController : MonoBehaviour
 {
-    int n = 0;
     public int MoneyCh;
     public int MoneyRs;
     [SerializeField] private TextMeshProUGUI moneyCsText, moneyRsText;
 
     private Animation anim;
-
     public static GameController Instance { get; private set; }
 
     private void Awake()
@@ -23,46 +22,56 @@ public class GameController : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         anim = GetComponent<Animation>();
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
     private void OnMouseDown()
     {
-        anim.Stop();
-        anim.Play();
-        n++;
-        Debug.Log("meoewwewew" + n);
-        AddMoneyCh(5);
+        if (anim != null)
+        {
+            anim.Stop();
+            anim.Play();
+        }
+        AddMoneyCh(9000);
     }
 
     public void AddMoneyCh(int amount)
     {
         MoneyCh += amount;
-        moneyCsText.text = MoneyCh.ToString();
+        if (moneyCsText != null) moneyCsText.text = MoneyCh.ToString();
     }
+
     public void AddMoneyRs(int amount)
     {
         MoneyRs += amount;
-        moneyRsText.text = MoneyRs.ToString();
+        if (moneyRsText != null) moneyRsText.text = MoneyRs.ToString();
     }
-    
-    public bool HasEnoughMoney(int cost)
+
+    // Checks money based on building type
+    public bool HasEnoughMoney(int cost, bool isLab)
     {
-        if (cost < MoneyCh)
-            return true;
-        return false;
+        return isLab ? MoneyCh >= cost : MoneyRs >= cost;
     }
-    public void SpendMoney(int cost)
+
+    // Spends money based on building type
+    public bool TrySpendMoney(int cost, bool isLab)
     {
-        MoneyCh -= cost;
+        if (!HasEnoughMoney(cost, isLab))
+            return false;
+
+        if (isLab)
+        {
+            MoneyCh -= cost;
+            if (moneyCsText != null) moneyCsText.text = MoneyCh.ToString();
+        }
+        else
+        {
+            MoneyRs -= cost;
+            if (moneyRsText != null) moneyRsText.text = MoneyRs.ToString();
+        }
+
+        return true;
     }
 }

@@ -7,9 +7,22 @@ public class settingsButton : MonoBehaviour
     [SerializeField] private float rotateDegrees = 30f;
     [SerializeField] private float rotateDuration = 0.3f;
 
-    private void Start()
+    private Coroutine rotateCoroutine;
+
+    // Triggered every time the GameObject is activated/opened
+    private void OnEnable()
     {
-        StartCoroutine(RotateEveryInterval());
+        rotateCoroutine = StartCoroutine(RotateEveryInterval());
+    }
+
+    // Triggered when the GameObject is disabled/closed
+    private void OnDisable()
+    {
+        if (rotateCoroutine != null)
+        {
+            StopCoroutine(rotateCoroutine);
+            rotateCoroutine = null;
+        }
     }
 
     private IEnumerator RotateEveryInterval()

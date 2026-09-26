@@ -4,6 +4,7 @@ public class AnimEvent : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
+    [SerializeField] private Animation clip;
     private ParticleSystem ps;
     void Start()
     {
@@ -20,4 +21,15 @@ public class AnimEvent : MonoBehaviour
     {
         ps.Play();
     }
+
+    public void ClipPlay()
+    {
+        clip.Play();
+    }
+
+    public void  Disable()
+    {
+        gameObject.SetActive(false);
+    }
+    
 }

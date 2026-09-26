@@ -5,29 +5,54 @@ using UnityEngine.UI;
 public class UpgradePrefabUI : MonoBehaviour
 {
     [SerializeField] private Image icon;
-    [SerializeField] private TMP_Text nameText, levelText, incomeText, upgradeCostText;
+    [SerializeField] private TMP_Text nameText, levelText, incomeText, upgradeCostText, currencyTypeText;
     [SerializeField] private Button button;
 
-    private int objID;
-    private int instanceID; 
+    private BuildingIncomeController targetBuilding;
+    public BuildingIncomeController TargetBuilding => targetBuilding;
 
-    public void Setup(ObjectData data, int instanceID)
+    public void Setup(BuildingIncomeController building)
     {
-        this.objID = data.ID;
-        this.instanceID = instanceID;
-
-        if (icon != null) icon.sprite = data.spriteIcon;
-        if (nameText != null) nameText.text = $"{data.Name}_{instanceID}";
-        if (levelText != null) levelText.text = "Lvl 1";
-        if (incomeText != null) incomeText.text = $"Income: +{data.BaseIncome}";
-        if (upgradeCostText != null) upgradeCostText.text = data.UpgradeCost.ToString();
+        targetBuilding = building;
+        RefreshUI();
 
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(OnButtonClicked);
     }
 
+    public void RefreshUI()
+    {
+        if (targetBuilding == null || targetBuilding.Data == null) return;
+
+        ObjectData data = targetBuilding.Data;
+
+        if (icon != null) icon.sprite = data.spriteIcon;
+        if (nameText != null) nameText.text = data.Name;
+        if (levelText != null) levelText.text = $"Lvl {targetBuilding.CurrentLvl}/{data.MaxLevel}";
+        if (incomeText != null) incomeText.text = $"Income: +{targetBuilding.GetCurrentIncome()}/5s";
+
+        if (targetBuilding.CurrentLvl >= data.MaxLevel)
+        {
+            if (upgradeCostText != null) upgradeCostText.text = "MAX";
+            if (button != null) button.interactable = false;
+        }
+        else
+        {
+            if (upgradeCostText != null) upgradeCostText.text = targetBuilding.GetUpgradeCost().ToString();
+            if (currencyTypeText != null) currencyTypeText.text = targetBuilding.IsLab ? "RS" : "CH";
+            if (button != null) button.interactable = true;
+        }
+    }
+
     private void OnButtonClicked()
     {
-        Debug.Log($"Upgrading placed structure #{instanceID} (Object Type ID: {objID})");
+        if (targetBuilding != null)
+        {
+            bool success = targetBuilding.Upgrade();
+            if (success)
+            {
+                RefreshUI();
+            }
+        }
     }
 }

@@ -3,76 +3,168 @@ using UnityEngine.EventSystems;
 
 public class GameCamera : MonoBehaviour
 {
-    private Vector3 _touchStart;
+    [Header("Movement")]
+    [SerializeField] private float panSensitivity = 1f;
 
-    public float MinZ = 1f;
-    public float MaxZ = 9f;
-    public float Sensitivity = 0.3f;
-    public float ZoomSensitivity = 0.1f;
+    [Header("Zoom")]
+    [SerializeField] private float minZoom = 1f;
+    [SerializeField] private float maxZoom = 9f;
+    [SerializeField] private float pinchZoomSensitivity = 0.01f;
 
-    void Update()
+    [Header("Placement")]
+    [SerializeField] private PlacementSystem placementSystem;
+
+    public bool CanMoveCamera = true;
+    private Camera cam;
+    private Vector3 dragStartWorldPosition;
+    private bool touchStartedOverUI;
+    private bool wasPinching;
+
+    private void Awake()
     {
-        // 1. PINCH ZOOM (Two Fingers)
-        if (Input.touchCount == 2)
-        {
-            Touch touch0 = Input.GetTouch(0);
-            Touch touch1 = Input.GetTouch(1);
-
-            // Block zoom if either finger is over a UI element (e.g., ScrollView)
-            if (EventSystem.current.IsPointerOverGameObject(touch0.fingerId) ||
-                EventSystem.current.IsPointerOverGameObject(touch1.fingerId))
-            {
-                return;
-            }
-
-            Vector2 touchZeroPrevPos = touch0.position - touch0.deltaPosition;
-            Vector2 touchOnePrevPos = touch1.position - touch1.deltaPosition;
-
-            float prevMagnitude = (touchZeroPrevPos - touchOnePrevPos).magnitude;
-            float currentMagnitude = (touch0.position - touch1.position).magnitude;
-            float difference = currentMagnitude - prevMagnitude;
-
-            Zoom(difference);
-            return; // Skip drag logic when pinching
-        }
-
-        // 2. PAN CAMERA (Single Mouse Click / Single Touch)
-        if (Input.GetMouseButtonDown(0))
-        {
-            // Do not begin dragging if pointer starts over UI
-            if (IsPointerOverUI())
-                return;
-
-            _touchStart = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        }
-
-        if (Input.GetMouseButton(0))
-        {
-            // Do not update drag if pointer originated over UI
-            if (IsPointerOverUI())
-                return;
-
-            Vector3 direction = _touchStart - Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            Camera.main.transform.position += direction * Sensitivity;
-        }
+        cam = Camera.main;
     }
 
-    private void Zoom(float increment)
+    private void Update()
     {
-        Camera.main.orthographicSize = Mathf.Clamp(Camera.main.orthographicSize - increment * ZoomSensitivity, MinZ, MaxZ);
-    }
+        if (!CanUseCamera())
+        {
+            ResetInputState();
+            return;
+        }
 
-    // Helper method handling both standalone mouse and mobile touches
-    private bool IsPointerOverUI()
-    {
-        if (EventSystem.current == null) return false;
-
+        // Mobile/touch input
         if (Input.touchCount > 0)
         {
-            Touch touch = Input.GetTouch(0);
-            return EventSystem.current.IsPointerOverGameObject(touch.fingerId);
+            HandleTouchInput();
         }
 
-        return EventSystem.current.IsPointerOverGameObject();
+        ClampCameraPosition();
+    }
+
+    private bool CanUseCamera()
+    {
+        if (!CanMoveCamera)
+            return false;
+
+        if (placementSystem != null && placementSystem.IsPlacing)
+            return false;
+
+        return true;
+    }
+
+    private void HandleTouchInput()
+    {
+        // PINCH ZOOM
+        if (Input.touchCount >= 2)
+        {
+            HandlePinchZoom();
+            wasPinching = true;
+            return;
+        }
+
+        if (wasPinching)
+        {
+            wasPinching = false;
+            return;
+        }
+
+        // ONE FINGER PAN
+        Touch touch = Input.GetTouch(0);
+
+        if (touch.phase == TouchPhase.Began)
+        {
+            touchStartedOverUI = IsTouchOverUI(touch.fingerId);
+
+            if (touchStartedOverUI)
+                return;
+
+            dragStartWorldPosition =
+                cam.ScreenToWorldPoint(touch.position);
+        }
+
+        if (touchStartedOverUI)
+            return;
+
+        if (touch.phase == TouchPhase.Moved)
+        {
+            Vector3 currentWorldPosition =
+                cam.ScreenToWorldPoint(touch.position);
+
+            Vector3 direction =
+                dragStartWorldPosition - currentWorldPosition;
+
+            cam.transform.position += direction * panSensitivity;
+
+            // Important:
+            // recalculate after moving the camera.
+            dragStartWorldPosition =
+                cam.ScreenToWorldPoint(touch.position);
+        }
+
+        if (touch.phase == TouchPhase.Ended ||
+            touch.phase == TouchPhase.Canceled)
+        {
+            touchStartedOverUI = false;
+        }
+    }
+
+    private void HandlePinchZoom()
+    {
+        Touch touch0 = Input.GetTouch(0);
+        Touch touch1 = Input.GetTouch(1);
+
+        // If either finger is interacting with UI,
+        // don't zoom the world.
+        if (IsTouchOverUI(touch0.fingerId) ||
+            IsTouchOverUI(touch1.fingerId))
+        {
+            return;
+        }
+
+        Vector2 previous0 =
+            touch0.position - touch0.deltaPosition;
+
+        Vector2 previous1 =
+            touch1.position - touch1.deltaPosition;
+
+        float previousDistance =
+            Vector2.Distance(previous0, previous1);
+
+        float currentDistance =
+            Vector2.Distance(touch0.position, touch1.position);
+
+        float difference =
+            currentDistance - previousDistance;
+
+        cam.orthographicSize = Mathf.Clamp(
+            cam.orthographicSize -
+            difference * pinchZoomSensitivity,
+            minZoom,
+            maxZoom
+        );
+    }
+
+    private bool IsTouchOverUI(int fingerId)
+    {
+        if (EventSystem.current == null)
+            return false;
+
+        return EventSystem.current
+            .IsPointerOverGameObject(fingerId);
+    }
+
+    private void ClampCameraPosition()
+    {
+        Vector3 position = cam.transform.position;
+        position.x = Mathf.Clamp(position.x, -3,3);
+        position.y = Mathf.Clamp(position.y, -3,3);
+        cam.transform.position = position;
+    }
+
+    private void ResetInputState()
+    {
+        touchStartedOverUI = false;
+        wasPinching = false;
     }
 }

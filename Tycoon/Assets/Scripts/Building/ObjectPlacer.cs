@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +5,7 @@ public class ObjectPlacer : MonoBehaviour
 {
     private List<GameObject> placedGameObjs = new();
 
+    // Returns int again so PlacementState stays happy
     internal int PlaceObject(GameObject prefab, Vector3 pos, ObjectData objectData)
     {
         GameObject newObject = Instantiate(prefab);
@@ -23,12 +23,22 @@ public class ObjectPlacer : MonoBehaviour
         return placedGameObjs.Count - 1;
     }
 
-    internal void RemoveObjectAt(int gameObjectIndex)
+    // Helper for PlacementSystem to get the last placed GameObject
+    internal GameObject GetLastPlacedObject()
     {
-        if (placedGameObjs.Count <= gameObjectIndex 
-            || placedGameObjs[gameObjectIndex] == null)
-            return;
-        Destroy(placedGameObjs[gameObjectIndex]);
+        if (placedGameObjs.Count == 0) return null;
+        return placedGameObjs[placedGameObjs.Count - 1];
+    }
+
+    internal GameObject RemoveObjectAt(int gameObjectIndex)
+    {
+        if (gameObjectIndex < 0 || gameObjectIndex >= placedGameObjs.Count || placedGameObjs[gameObjectIndex] == null)
+            return null;
+
+        GameObject objToRemove = placedGameObjs[gameObjectIndex];
         placedGameObjs[gameObjectIndex] = null;
+        Destroy(objToRemove);
+
+        return objToRemove;
     }
 }
