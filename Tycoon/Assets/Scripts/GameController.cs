@@ -34,7 +34,7 @@ public class GameController : MonoBehaviour
             anim.Stop();
             anim.Play();
         }
-        AddMoneyCh(9000);
+        AddMoneyCh(5);
     }
 
     public void AddMoneyCh(int amount)

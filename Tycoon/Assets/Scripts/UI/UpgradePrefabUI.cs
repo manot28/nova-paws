@@ -6,6 +6,7 @@ public class UpgradePrefabUI : MonoBehaviour
 {
     [SerializeField] private Image icon;
     [SerializeField] private TMP_Text nameText, levelText, incomeText, upgradeCostText, currencyTypeText;
+    [SerializeField] private GameObject researchObj, cheeseObj;
     [SerializeField] private Button button;
 
     private BuildingIncomeController targetBuilding;
@@ -25,11 +26,12 @@ public class UpgradePrefabUI : MonoBehaviour
         if (targetBuilding == null || targetBuilding.Data == null) return;
 
         ObjectData data = targetBuilding.Data;
+        int globalMaxLevel = GameManager.Instance.GetGlobalMaxLevelForCurrentBase();
 
         if (icon != null) icon.sprite = data.spriteIcon;
         if (nameText != null) nameText.text = data.Name;
-        if (levelText != null) levelText.text = $"Lvl {targetBuilding.CurrentLvl}/{data.MaxLevel}";
-        if (incomeText != null) incomeText.text = $"Income: +{targetBuilding.GetCurrentIncome()}/5s";
+        if (levelText != null) levelText.text = $"Lvl {targetBuilding.CurrentLvl}/{globalMaxLevel}";
+        if (incomeText != null) incomeText.text = $"Income: +{targetBuilding.GetCurrentIncome()}";
 
         if (targetBuilding.CurrentLvl >= data.MaxLevel)
         {
@@ -39,7 +41,10 @@ public class UpgradePrefabUI : MonoBehaviour
         else
         {
             if (upgradeCostText != null) upgradeCostText.text = targetBuilding.GetUpgradeCost().ToString();
-            if (currencyTypeText != null) currencyTypeText.text = targetBuilding.IsLab ? "RS" : "CH";
+            if (targetBuilding.IsLab)
+                researchObj.SetActive(true);
+            else cheeseObj.SetActive(true);
+
             if (button != null) button.interactable = true;
         }
     }

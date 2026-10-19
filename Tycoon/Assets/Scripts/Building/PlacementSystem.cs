@@ -36,6 +36,9 @@ public class PlacementSystem : MonoBehaviour
         StopPlacement();
     }
 
+    [Header("Grid Boundaries")]
+    [SerializeField] private Collider2D gridBoundaryCollider; // Drag your custom boundary collider here in the inspector
+
     public void StartPlacement(int ID)
     {
         StopPlacement();
@@ -45,7 +48,8 @@ public class PlacementSystem : MonoBehaviour
         gridVisial.SetActive(true);
         if (confirmationPanel != null) confirmationPanel.SetActive(true);
 
-        buildingState = new PlacementState(ID, grid, previewSys, database, floorData, furnData, objPlacer);
+        // Pass the collider into the PlacementState constructor here:
+        buildingState = new PlacementState(ID, grid, previewSys, database, floorData, furnData, objPlacer, gridBoundaryCollider);
         pInput.OnExit += CancelPlacement;
     }
 
