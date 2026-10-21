@@ -20,10 +20,12 @@ MonoBehaviour:
     GeneratesIncome: 0
     BaseIncome: 0
     spriteIcon: {fileID: 1018628356150516601, guid: 515f21ca6a4416945bc8ca2411786522, type: 3}
+    BuyCost: 25
+    UnlockBaseLevel: 3
     MaxLevel: 10
     UpgradeCost: 100
     IncomeMultiplier: 1.5
-    MaxCountPerBaseLevel: 0a000000
+    MaxCountPerBaseLevel: 0a0000000a0000000a000000
   - Name: Laboratory
     ID: 1
     Size: {x: 2, y: 1}
@@ -31,10 +33,12 @@ MonoBehaviour:
     GeneratesIncome: 1
     BaseIncome: 15
     spriteIcon: {fileID: -7145571646331108163, guid: 72c9bbb2bd8a83f4e93fb1b16f3b28ff, type: 3}
+    BuyCost: 200
+    UnlockBaseLevel: 1
     MaxLevel: 10
     UpgradeCost: 100
     IncomeMultiplier: 1.5
-    MaxCountPerBaseLevel: 05000000070000000700000007000000
+    MaxCountPerBaseLevel: 0100000001000000020000000500000007000000
   - Name: Cat
     ID: 2
     Size: {x: 1, y: 1}
@@ -42,10 +46,12 @@ MonoBehaviour:
     GeneratesIncome: 0
     BaseIncome: 15
     spriteIcon: {fileID: 4354462713753789754, guid: b5c5a08211ab85f43b3a3d30976e14c6, type: 3}
+    BuyCost: 75
+    UnlockBaseLevel: 4
     MaxLevel: 10
     UpgradeCost: 100
     IncomeMultiplier: 2.2
-    MaxCountPerBaseLevel: 0a000000
+    MaxCountPerBaseLevel: 0a0000000a0000000a000000
   - Name: Drill
     ID: 3
     Size: {x: 2, y: 2}
@@ -53,8 +59,10 @@ MonoBehaviour:
     GeneratesIncome: 1
     BaseIncome: 25
     spriteIcon: {fileID: -3824124159647897544, guid: 0cecd6b5a49a4044590afd9250fbacb7, type: 3}
+    BuyCost: 500
+    UnlockBaseLevel: 4
     MaxLevel: 10
     UpgradeCost: 100
     IncomeMultiplier: 2.2
-    MaxCountPerBaseLevel: 01000000020000000200000003000000
-  GlobalMaxLevelPerBaseLevel: 020000000400000005000000
+    MaxCountPerBaseLevel: 0100000001000000020000000500000007000000
+  GlobalMaxLevelPerBaseLevel: 0200000004000000050000000700000009000000

@@ -21,7 +21,11 @@ public class ObjectData
     public bool GeneratesIncome;
     public int BaseIncome;
     public Sprite spriteIcon;
-    
+
+    [Header("Shop & Unlocks")]
+    public int BuyCost = 150;
+    public int UnlockBaseLevel = 1; // Required Base Level to appear in shop
+
     public int MaxLevel = 10;
     public int UpgradeCost = 100;
     public float IncomeMultiplier = 1.5f;

@@ -31,5 +31,5 @@ public class AnimEvent : MonoBehaviour
     {
         gameObject.SetActive(false);
     }
-    
+
 }

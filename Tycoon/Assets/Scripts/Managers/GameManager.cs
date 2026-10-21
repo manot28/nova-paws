@@ -14,6 +14,7 @@ public class GameManager : MonoBehaviour
 
     public event Action<int> OnObjectAmountChanged;
 
+    // Direct field so there's zero confusion
     private int currentBaseLevel = 1;
     public int CurrentBaseLevel => currentBaseLevel;
 
@@ -21,7 +22,6 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        // Ensure only one GameManager exists and persists across scenes
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -41,9 +41,16 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void UnlockObj(int id, int amount)
+    // Called directly by BaseManager when an upgrade happens
+    public void SetBaseLevel(int newLevel)
     {
-        if (!CanBuildObject(id) && amount > 0)
+        currentBaseLevel = newLevel;
+        Debug.Log("GameManager successfully updated to Base Level: " + currentBaseLevel);
+    }
+
+    public void UnlockObj(int id)
+    {
+        if (!CanBuildObject(id))
         {
             Debug.LogWarning("Building limit reached for ID: " + id);
             return;
@@ -55,15 +62,10 @@ public class GameManager : MonoBehaviour
         if (!totalObjCount.ContainsKey(id))
             totalObjCount[id] = 0;
 
-        objInventoryAmount[id] += amount;
-        totalObjCount[id] += amount;
+        objInventoryAmount[id] += 1;
+        totalObjCount[id] += 1;
 
         OnObjectAmountChanged?.Invoke(id);
-    }
-
-    public void UnlockObject1(int id)
-    {
-        UnlockObj(id, 1);
     }
 
     public int GetObjAmount(int id)
@@ -107,16 +109,10 @@ public class GameManager : MonoBehaviour
     public int GetGlobalMaxLevelForCurrentBase()
     {
         if (database.GlobalMaxLevelPerBaseLevel == null || database.GlobalMaxLevelPerBaseLevel.Length == 0)
-            return 2; // Fallback default
+            return 2;
 
         int levelIndex = Mathf.Clamp(currentBaseLevel - 1, 0, database.GlobalMaxLevelPerBaseLevel.Length - 1);
         return database.GlobalMaxLevelPerBaseLevel[levelIndex];
-    }
-
-    public void UpgradeBase()
-    {
-        currentBaseLevel++;
-        Debug.Log("Base successfully upgraded! Current Base Level is now: " + currentBaseLevel);
     }
 
     public bool CanBuildObject(int id)
@@ -125,8 +121,6 @@ public class GameManager : MonoBehaviour
         if (data == null || data.MaxCountPerBaseLevel == null || data.MaxCountPerBaseLevel.Length == 0)
             return false;
 
-        // Clamp the level index so if your base level exceeds your array length, 
-        // it defaults to using the last available limit instead of throwing an error or blocking you.
         int levelIndex = Mathf.Clamp(currentBaseLevel - 1, 0, data.MaxCountPerBaseLevel.Length - 1);
 
         int maxAllowed = data.MaxCountPerBaseLevel[levelIndex];

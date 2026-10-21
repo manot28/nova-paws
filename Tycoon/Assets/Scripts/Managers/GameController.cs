@@ -34,7 +34,8 @@ public class GameController : MonoBehaviour
             anim.Stop();
             anim.Play();
         }
-        AddMoneyCh(5);
+        AddMoneyCh(250);
+        AddMoneyRs(250);
     }
 
     public void AddMoneyCh(int amount)
@@ -71,6 +72,27 @@ public class GameController : MonoBehaviour
             MoneyRs -= cost;
             if (moneyRsText != null) moneyRsText.text = MoneyRs.ToString();
         }
+
+        return true;
+    }
+
+    // Checks if player has enough of BOTH currencies
+    public bool HasEnoughMoneyBoth(int costCh, int costRs)
+    {
+        return MoneyCh >= costCh && MoneyRs >= costRs;
+    }
+
+    // Spends BOTH currencies simultaneously
+    public bool TrySpendBothCurrencies(int costCh, int costRs)
+    {
+        if (!HasEnoughMoneyBoth(costCh, costRs))
+            return false;
+
+        MoneyCh -= costCh;
+        MoneyRs -= costRs;
+
+        if (moneyCsText != null) moneyCsText.text = MoneyCh.ToString();
+        if (moneyRsText != null) moneyRsText.text = MoneyRs.ToString();
 
         return true;
     }

@@ -40,7 +40,8 @@ public class UpgradePrefabUI : MonoBehaviour
         }
         else
         {
-            if (upgradeCostText != null) upgradeCostText.text = targetBuilding.GetUpgradeCost().ToString();
+            if (upgradeCostText != null) 
+                upgradeCostText.text = targetBuilding.GetUpgradeCost().ToString() + (targetBuilding.IsLab ? " cheese" : " research");
             if (targetBuilding.IsLab)
                 researchObj.SetActive(true);
             else cheeseObj.SetActive(true);
