@@ -27,13 +27,34 @@ public class ShopButtonPrefab : MonoBehaviour
     {
         if (currentData == null) return;
 
-        if (!GameManager.Instance.CanBuildObject(id))
-            return;
+        GameManager manager = GameManager.Instance;
+        GameController controller = GameController.Instance;
 
-        // Try spending the cost specified in ObjectData
-        if (!GameController.Instance.TrySpendMoney(currentData.BuyCost, true))
+        if (manager == null || controller == null)
+        {
+            Debug.LogError("Shop: Missing GameManager or GameController!");
             return;
+        }
 
-        GameManager.Instance.UnlockObj(id);
+        if (!manager.CanBuildObject(id))
+        {
+            Debug.LogWarning($"Shop: Building {id} limit reached!");
+            return;
+        }
+
+        if (!controller.TrySpendMoney(currentData.BuyCost, true))
+        {
+            Debug.LogWarning("Shop: Not enough cheese!");
+            return;
+        }
+
+        manager.UnlockObj(id);
+
+        Debug.Log(
+            $"SHOP: Purchased ID {id}. " +
+            $"Inventory amount = {manager.GetObjAmount(id)}"
+        );
     }
+
+
 }

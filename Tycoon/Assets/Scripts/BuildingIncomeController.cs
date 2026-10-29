@@ -82,4 +82,17 @@ public class BuildingIncomeController : MonoBehaviour
         Debug.Log("Not enough money to upgrade!");
         return false;
     }
+
+    private void OnDestroy()
+    {
+        // If the game is quitting, don't refund money
+        if (!gameObject.scene.isLoaded) return;
+
+        if (Data != null)
+        {
+            int refund = Data.BuyCost / 2;
+            GameController.Instance.AddMoneyCh(refund);
+            GameManager.Instance.SellObject(data.ID);
+        }
+    }
 }

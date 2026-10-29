@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using TMPro;
 
@@ -5,10 +6,15 @@ public class GameController : MonoBehaviour
 {
     public int MoneyCh;
     public int MoneyRs;
-    [SerializeField] private TextMeshProUGUI moneyCsText, moneyRsText;
+
+    [SerializeField] private TextMeshProUGUI moneyCsText;
+    [SerializeField] private TextMeshProUGUI moneyRsText;
 
     private Animation anim;
+
     public static GameController Instance { get; private set; }
+
+    public bool clickable;
 
     private void Awake()
     {
@@ -22,41 +28,45 @@ public class GameController : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    void Start()
+    private void Start()
     {
+        clickable = true;
         anim = GetComponent<Animation>();
+
+        RefreshMoneyUI();
     }
 
     private void OnMouseDown()
     {
+        if (!clickable)
+            return;
+
         if (anim != null)
         {
             anim.Stop();
             anim.Play();
         }
-        AddMoneyCh(250);
-        AddMoneyRs(250);
+
+        AddMoneyCh(5);
     }
 
     public void AddMoneyCh(int amount)
     {
         MoneyCh += amount;
-        if (moneyCsText != null) moneyCsText.text = MoneyCh.ToString();
+        RefreshMoneyUI();
     }
 
     public void AddMoneyRs(int amount)
     {
         MoneyRs += amount;
-        if (moneyRsText != null) moneyRsText.text = MoneyRs.ToString();
+        RefreshMoneyUI();
     }
 
-    // Checks money based on building type
     public bool HasEnoughMoney(int cost, bool isLab)
     {
         return isLab ? MoneyCh >= cost : MoneyRs >= cost;
     }
 
-    // Spends money based on building type
     public bool TrySpendMoney(int cost, bool isLab)
     {
         if (!HasEnoughMoney(cost, isLab))
@@ -65,24 +75,21 @@ public class GameController : MonoBehaviour
         if (isLab)
         {
             MoneyCh -= cost;
-            if (moneyCsText != null) moneyCsText.text = MoneyCh.ToString();
         }
         else
         {
             MoneyRs -= cost;
-            if (moneyRsText != null) moneyRsText.text = MoneyRs.ToString();
         }
 
+        RefreshMoneyUI();
         return true;
     }
 
-    // Checks if player has enough of BOTH currencies
     public bool HasEnoughMoneyBoth(int costCh, int costRs)
     {
         return MoneyCh >= costCh && MoneyRs >= costRs;
     }
 
-    // Spends BOTH currencies simultaneously
     public bool TrySpendBothCurrencies(int costCh, int costRs)
     {
         if (!HasEnoughMoneyBoth(costCh, costRs))
@@ -91,9 +98,21 @@ public class GameController : MonoBehaviour
         MoneyCh -= costCh;
         MoneyRs -= costRs;
 
-        if (moneyCsText != null) moneyCsText.text = MoneyCh.ToString();
-        if (moneyRsText != null) moneyRsText.text = MoneyRs.ToString();
-
+        RefreshMoneyUI();
         return true;
+    }
+
+    public void RefreshMoneyUI()
+    {
+        if (moneyCsText != null)
+            moneyCsText.text = MoneyCh.ToString();
+
+        if (moneyRsText != null)
+            moneyRsText.text = MoneyRs.ToString();
+    }
+
+    public void IsClickable(bool click)
+    {
+        clickable = click;
     }
 }

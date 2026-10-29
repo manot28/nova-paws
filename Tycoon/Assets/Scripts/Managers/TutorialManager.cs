@@ -9,30 +9,74 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private List<TutorialStep> steps;
 
     [Header("UI References")]
-    [SerializeField] private GameObject tutorialCanvasObject;       // The parent panel holding the blocker & dialogue box
-    [SerializeField] private TextMeshProUGUI instructionTextUI;     // TMP text displaying instructions
-    [SerializeField] private Transform spotlightParent;             // A panel above the blocker where active buttons move
+    [SerializeField] private GameObject tutorialCanvasObject;
+    [SerializeField] private TextMeshProUGUI instructionTextUI;
+    [SerializeField] private Transform spotlightParent;
+    [SerializeField] private GameObject spotlightRing;
+    [SerializeField] private Transform spotlightRingTransform;
 
     private int currentStepIndex = 0;
 
-    // Store original parents and sibling indices so we can put buttons back when done
     private Dictionary<Button, Transform> originalParents = new Dictionary<Button, Transform>();
+    private Dictionary<Button, Vector3> originalLocalPositions = new Dictionary<Button, Vector3>();
     private Dictionary<Button, int> originalSiblingIndices = new Dictionary<Button, int>();
+
+    [SerializeField] private List<Button> buttons;
+    private int ISCOMPLETED = 0;
 
     private void Start()
     {
+        // 1. Check if the tutorial was already completed in the save file
+        if (PlayerPrefs.GetInt("ISCOMPLETED") == 1)
+        {
+            if (tutorialCanvasObject != null) tutorialCanvasObject.SetActive(false);
+            Destroy(gameObject);
+            return;
+        }
+
         // Cache original button locations
         foreach (var step in steps)
         {
-            if (step.targetButton != null)
+            if (step.targetButton != null && !originalParents.ContainsKey(step.targetButton))
             {
-                originalParents[step.targetButton] = step.targetButton.transform.parent;
-                originalSiblingIndices[step.targetButton] = step.targetButton.transform.GetSiblingIndex();
+                CacheButtonOriginalData(step.targetButton);
             }
         }
 
-        // Optional: Auto-start if it's a new game
         StartTutorial();
+
+        foreach (Button but in buttons)
+        {
+            but.onClick.AddListener(() => {
+                tutorialCanvasObject.SetActive(true);
+            });
+        }
+    }
+
+    private void CacheButtonOriginalData(Button btn)
+    {
+        if (btn != null && !originalParents.ContainsKey(btn))
+        {
+            originalParents[btn] = btn.transform.parent;
+            originalLocalPositions[btn] = btn.transform.localPosition;
+            originalSiblingIndices[btn] = btn.transform.GetSiblingIndex();
+        }
+    }
+
+    private void Update()
+    {
+        if (currentStepIndex < steps.Count)
+        {
+            var currentStep = steps[currentStepIndex];
+
+            if (currentStep.stepType == TutorialStep.StepType.EarnMoneyMilestone)
+            {
+                if (GameController.Instance != null && GameController.Instance.MoneyCh >= currentStep.targetMoneyGoal)
+                {
+                    AdvanceStep();
+                }
+            }
+        }
     }
 
     public void StartTutorial()
@@ -44,68 +88,89 @@ public class TutorialManager : MonoBehaviour
 
     private void ShowStep(int index)
     {
-        // Check if tutorial is finished
         if (index >= steps.Count)
         {
             EndTutorial();
             return;
         }
 
-        // Restore previous button if it exists
-        if (index > 0 && steps[index - 1].targetButton != null)
-        {
-            RestoreButton(steps[index - 1].targetButton);
-        }
-
         var currentStep = steps[index];
-
-        // 1. Update Dialogue Text
         instructionTextUI.text = currentStep.instructionText;
 
-        // 2. Isolate and highlight the target button
-        if (currentStep.targetButton != null)
-        {
-            HighlightButton(currentStep.targetButton);
+        Button buttonToTarget = null;
 
-            // Listen for the click to advance the tutorial
-            currentStep.targetButton.onClick.RemoveListener(OnTargetButtonClicked);
-            currentStep.targetButton.onClick.AddListener(OnTargetButtonClicked);
+        if (currentStep.stepType == TutorialStep.StepType.SingleClickButton)
+        {
+            buttonToTarget = currentStep.targetButton;
+        }
+        else if (currentStep.stepType == TutorialStep.StepType.EarnMoneyMilestone)
+        {
+            if (spotlightRing != null) spotlightRing.gameObject.SetActive(false);
+            return;
+        }
+
+        if (buttonToTarget != null)
+        {
+            CacheButtonOriginalData(buttonToTarget);
+            HighlightButton(buttonToTarget);
+
+            if (spotlightRing != null && spotlightRingTransform != null)
+            {
+                spotlightRingTransform.position = buttonToTarget.transform.position;
+                spotlightRing.gameObject.SetActive(true);
+            }
+
+            buttonToTarget.onClick.RemoveListener(OnTargetButtonClicked);
+            buttonToTarget.onClick.AddListener(OnTargetButtonClicked);
         }
         else
         {
-            Debug.LogWarning($"Step {index} has no target button assigned!");
+            if (spotlightRing != null) spotlightRing.gameObject.SetActive(false);
         }
     }
 
     private void HighlightButton(Button button)
     {
-        // Move button to the spotlight parent (which sits ABOVE the full-screen blocker image)
-        // This allows it to receive clicks while the rest of the UI is blocked.
+        if (spotlightParent == null) return;
         button.transform.SetParent(spotlightParent, true);
-
-        // Optional: Bring it to the front of the spotlight container
+        button.gameObject.SetActive(true);
         button.transform.SetAsLastSibling();
     }
 
     private void RestoreButton(Button button)
     {
-        if (originalParents.ContainsKey(button))
+        if (button != null && originalParents.ContainsKey(button))
         {
             button.transform.SetParent(originalParents[button], true);
             button.transform.SetSiblingIndex(originalSiblingIndices[button]);
+            button.transform.localPosition = originalLocalPositions[button];
         }
     }
 
     private void OnTargetButtonClicked()
     {
-        // Clean up listener on the button just pressed
-        if (currentStepIndex < steps.Count && steps[currentStepIndex].targetButton != null)
+        AdvanceStep();
+    }
+
+    private void AdvanceStep()
+    {
+        if (currentStepIndex < steps.Count)
         {
-            steps[currentStepIndex].targetButton.onClick.RemoveListener(OnTargetButtonClicked);
-            RestoreButton(steps[currentStepIndex].targetButton);
+            var currentStep = steps[currentStepIndex];
+
+            Button buttonToRestore = null;
+            if (currentStep.stepType == TutorialStep.StepType.SingleClickButton)
+            {
+                buttonToRestore = currentStep.targetButton;
+            }
+
+            if (buttonToRestore != null)
+            {
+                buttonToRestore.onClick.RemoveListener(OnTargetButtonClicked);
+                RestoreButton(buttonToRestore);
+            }
         }
 
-        // Move to next step
         currentStepIndex++;
         ShowStep(currentStepIndex);
     }
@@ -113,9 +178,10 @@ public class TutorialManager : MonoBehaviour
     private void EndTutorial()
     {
         tutorialCanvasObject.SetActive(false);
-        Debug.Log("Tutorial Completed!");
+        if (spotlightRing != null) spotlightRing.gameObject.SetActive(false);
 
-        // Save state via PlayerPrefs if you don't want it to repeat on game restart
-        PlayerPrefs.SetInt("HasCompletedTutorial", 1);
+        Debug.Log("Tutorial Completed!");
+        PlayerPrefs.SetInt("ISCOMPLETED", 1);
+        Destroy(gameObject);
     }
 }

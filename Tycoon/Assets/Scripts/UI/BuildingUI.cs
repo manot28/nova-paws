@@ -1,46 +1,29 @@
-using System;
+
 using UnityEngine;
 
 public class BuildingUI : MonoBehaviour
 {
-    [SerializeField] private GameManager gameManager;
     [SerializeField] private ObjDataBaseSO database;
 
     [Header("Tab Containers")]
-    [SerializeField] private Transform incomeContent;    // Container for GeneratesIncome == true
-    [SerializeField] private Transform nonIncomeContent; // Container for GeneratesIncome == false
+    [SerializeField] private Transform incomeContent;
+    [SerializeField] private Transform nonIncomeContent;
+
+    [Header("Placeholders")]
+    [SerializeField] private GameObject incomePlaceholderText;
+    [SerializeField] private GameObject nonIncomePlaceholderText;
 
     [SerializeField] private BuildingButtonUI buttonPref;
 
-    void Start()
+    private void OnEnable()
     {
-        gameManager.OnObjectAmountChanged += UpdateObj;
-        CreateInitialButtons();
+        GameManager.Instance.OnObjectAmountChanged += UpdateObj;
+        RefreshMenu();
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        gameManager.OnObjectAmountChanged -= UpdateObj;
-    }
-
-    private void CreateInitialButtons()
-    {
-        foreach (ObjectData obj in database.objectsData)
-        {
-            if (gameManager.GetObjAmount(obj.ID) > 0)
-                CreateButton(obj);
-        }
-    }
-
-    private void CreateButton(ObjectData obj)
-    {
-        // Choose target parent container based on GeneratesIncome
-        Transform parentContainer = obj.GeneratesIncome ? incomeContent : nonIncomeContent;
-
-        if (parentContainer == null) return;
-
-        BuildingButtonUI button = Instantiate(buttonPref, parentContainer);
-        button.Setup(obj.ID, obj.spriteIcon, obj.Name, gameManager.GetObjAmount(obj.ID));
+        GameManager.Instance.OnObjectAmountChanged -= UpdateObj;
     }
 
     private void UpdateObj(int id)
@@ -50,23 +33,65 @@ public class BuildingUI : MonoBehaviour
 
     private void RefreshMenu()
     {
-        // Clear both tab contents
-        if (incomeContent != null)
-        {
-            foreach (Transform child in incomeContent)
-                Destroy(child.gameObject);
-        }
+        if (database == null)
+            return;
 
-        if (nonIncomeContent != null)
-        {
-            foreach (Transform child in nonIncomeContent)
-                Destroy(child.gameObject);
-        }
+        ClearContainer(incomeContent);
+        ClearContainer(nonIncomeContent);
+
+        bool hasIncome = false;
+        bool hasNonIncome = false;
 
         foreach (ObjectData obj in database.objectsData)
         {
-            if (gameManager.GetObjAmount(obj.ID) > 0)
-                CreateButton(obj);
+            int amount = GameManager.Instance.GetObjAmount(obj.ID);
+
+            if (amount <= 0)
+                continue;
+
+            CreateButton(obj, amount);
+
+            if (obj.GeneratesIncome)
+                hasIncome = true;
+            else
+                hasNonIncome = true;
         }
+
+        if (incomePlaceholderText != null)
+            incomePlaceholderText.SetActive(!hasIncome);
+
+        if (nonIncomePlaceholderText != null)
+            nonIncomePlaceholderText.SetActive(!hasNonIncome);
+    }
+
+    private void ClearContainer(Transform container)
+    {
+        if (container == null)
+            return;
+
+        foreach (Transform child in container)
+        {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
+    }
+
+    private void CreateButton(ObjectData obj, int amount)
+    {
+        Transform parent = obj.GeneratesIncome
+            ? incomeContent
+            : nonIncomeContent;
+
+        if (parent == null || buttonPref == null)
+            return;
+
+        BuildingButtonUI button = Instantiate(buttonPref, parent);
+
+        button.Setup(
+            obj.ID,
+            obj.spriteIcon,
+            obj.Name,
+            amount
+        );
     }
 }

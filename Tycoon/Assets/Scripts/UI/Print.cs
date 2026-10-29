@@ -17,6 +17,7 @@ public class Print : MonoBehaviour
     {
         if (textComponent != null && !string.IsNullOrEmpty(textComponent.text))
         {
+            textComponent.maxVisibleCharacters = 0;
             ShowText(textComponent.text);
         }
     }

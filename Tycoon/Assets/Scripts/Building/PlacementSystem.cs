@@ -17,8 +17,6 @@ public class PlacementSystem : MonoBehaviour
     private Vector3Int lastDetectedPos = Vector3Int.zero;
 
     [SerializeField] private ObjectPlacer objPlacer;
-    [SerializeField] private GameManager gameManager;
-
     [Header("Mobile Confirmation Controls")]
     [SerializeField] private GameObject confirmationPanel;
 
@@ -70,23 +68,21 @@ public class PlacementSystem : MonoBehaviour
     {
         if (buildingState == null) return;
 
-        if (isPlacing && !gameManager.HasObject(currentObjID))
+        if (isPlacing && !GameManager.Instance.HasObject(currentObjID))
             return;
 
         bool success = buildingState.OnAction(currentPreviewGridPos);
 
         if (success && isPlacing)
         {
-            gameManager.UseObj(currentObjID);
-
-            // Fetch newly placed object from ObjectPlacer
+            GameManager.Instance.UseObj(currentObjID);
             GameObject placedObject = objPlacer.GetLastPlacedObject();
             if (placedObject != null)
             {
                 OnObjectPlacedInWorld?.Invoke(placedObject);
             }
 
-            if (!gameManager.HasObject(currentObjID))
+            if (!GameManager.Instance.HasObject(currentObjID))
                 StopPlacement();
         }
     }

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System;
 
@@ -23,18 +24,20 @@ public class BaseManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
         Instance = this;
         DontDestroyOnLoad(gameObject);
         UpdateCurrentUpgradeCosts();
     }
 
-    // Call this from your Base Upgrade UI Button
     public void TryUpgradeBase()
     {
         int costIndex = currentBaseLevel - 1;
 
-        if (baseUpgradeCostsCh == null || costIndex >= baseUpgradeCostsCh.Length ||
-            baseUpgradeCostsRs == null || costIndex >= baseUpgradeCostsRs.Length)
+        if (baseUpgradeCostsCh == null ||
+            costIndex >= baseUpgradeCostsCh.Length ||
+            baseUpgradeCostsRs == null ||
+            costIndex >= baseUpgradeCostsRs.Length)
         {
             Debug.Log("Base is already at max level or upgrade costs are not defined!");
             return;
@@ -43,9 +46,9 @@ public class BaseManager : MonoBehaviour
         if (GameController.Instance.TrySpendBothCurrencies(costCh, costRs))
         {
             currentBaseLevel++;
-            Debug.LogError("SUCCESSFULLY UPGRADED! New Base Level is now: " + currentBaseLevel);
 
-            // TELL GAMEMANAGER ABOUT THE NEW LEVEL DIRECTLY:
+            Debug.Log("SUCCESSFULLY UPGRADED! New Base Level is now: " + currentBaseLevel);
+
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.SetBaseLevel(currentBaseLevel);
@@ -59,27 +62,39 @@ public class BaseManager : MonoBehaviour
             Debug.Log("Not enough resources to upgrade the Base!");
         }
     }
+    public void LoadBaseLevel(int level)
+    {
+        currentBaseLevel = Mathf.Max(1, level);
 
+        UpdateCurrentUpgradeCosts();
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.SetBaseLevel(currentBaseLevel);
+
+        OnBaseUpgraded?.Invoke(currentBaseLevel);
+    }
     private void UpdateCurrentUpgradeCosts()
     {
         int costIndex = currentBaseLevel - 1;
 
-        if (baseUpgradeCostsCh != null && costIndex < baseUpgradeCostsCh.Length)
+        if (baseUpgradeCostsCh != null &&
+            costIndex < baseUpgradeCostsCh.Length)
         {
             costCh = baseUpgradeCostsCh[costIndex];
         }
         else
         {
-            costCh = 0; // Fallback if max level reached
+            costCh = 0;
         }
 
-        if (baseUpgradeCostsRs != null && costIndex < baseUpgradeCostsRs.Length)
+        if (baseUpgradeCostsRs != null &&
+            costIndex < baseUpgradeCostsRs.Length)
         {
             costRs = baseUpgradeCostsRs[costIndex];
         }
         else
         {
-            costRs = 0; // Fallback if max level reached
+            costRs = 0;
         }
     }
 }

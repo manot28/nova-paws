@@ -25,6 +25,8 @@ public class GameCamera : MonoBehaviour
         cam = Camera.main;
     }
 
+
+
     private void Update()
     {
         if (!CanUseCamera())
@@ -41,13 +43,17 @@ public class GameCamera : MonoBehaviour
 
         ClampCameraPosition();
     }
-
+    public void SetCameraMovement(bool canMove)
+    {
+        CanMoveCamera = canMove;
+        if (!canMove)
+        {
+            ResetInputState(); // Clears any stuck touch states immediately
+        }
+    }
     private bool CanUseCamera()
     {
         if (!CanMoveCamera)
-            return false;
-
-        if (placementSystem != null && placementSystem.IsPlacing)
             return false;
 
         return true;

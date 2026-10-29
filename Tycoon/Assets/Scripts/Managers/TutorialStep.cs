@@ -1,12 +1,18 @@
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-[Serializable]
+[System.Serializable]
 public class TutorialStep
 {
-    [TextArea(2, 4)]
-    public string instructionText; // What the dialogue box says
+    [TextArea(2, 3)]
+    public string instructionText;
 
-    public Button targetButton;    // The button the player MUST press to proceed
+    public enum StepType { SingleClickButton, EarnMoneyMilestone, RuntimeSpawnedButton }
+    public StepType stepType;
+
+    [Header("For Single Click Button")]
+    public Button targetButton;
+
+    [Header("For Earn Money Milestone")]
+    public int targetMoneyGoal = 100;
 }

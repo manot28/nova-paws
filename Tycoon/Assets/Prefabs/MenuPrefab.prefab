@@ -440,8 +440,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285298246
-  m_fontColor: {r: 0.27586326, g: 0.4641509, b: 0.42463142, a: 1}
+    rgba: 4286548056
+  m_fontColor: {r: 0.34509805, g: 0.53333336, b: 0.49803922, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -514,7 +514,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f632b3eb32d4edd4d8ec2e47bc011423, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Print
-  textComponent: {fileID: 0}
   timeBetweenChars: 0.05
 --- !u!1 &5027035521907842198
 GameObject:
@@ -863,8 +862,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285298246
-  m_fontColor: {r: 0.27586326, g: 0.4641509, b: 0.42463142, a: 1}
+    rgba: 4286548056
+  m_fontColor: {r: 0.34509805, g: 0.53333336, b: 0.49803922, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -937,7 +936,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f632b3eb32d4edd4d8ec2e47bc011423, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Print
-  textComponent: {fileID: 8582189903506979975}
   timeBetweenChars: 0.05
 --- !u!1 &7788458024082333343
 GameObject:
@@ -1088,7 +1086,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f632b3eb32d4edd4d8ec2e47bc011423, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  textComponent: {fileID: 1050145029901411588}
   timeBetweenChars: 0.05
 --- !u!1 &7853181250884071269
 GameObject:
@@ -1375,8 +1372,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4288061300
-  m_fontColor: {r: 0.45464578, g: 0.6226415, b: 0.5864578, a: 1}
+    rgba: 4286548056
+  m_fontColor: {r: 0.34509805, g: 0.53333336, b: 0.49803922, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

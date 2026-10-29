@@ -7,6 +7,8 @@ public class UpgradeUI : MonoBehaviour
     [SerializeField] private Transform content;
     [SerializeField] private UpgradePrefabUI buttonPref;
 
+    [SerializeField] private GameObject PlaceholderText;
+
     // Direct mapping of World Building GameObjects to their UI Elements
     private Dictionary<GameObject, UpgradePrefabUI> activeUpgradeButtons = new();
 
@@ -42,6 +44,7 @@ public class UpgradeUI : MonoBehaviour
 
             activeUpgradeButtons.Add(buildingObj, buttonInstance);
         }
+        UpdatePlaceholders();
     }
 
     private void OnBuildingRemoved(GameObject buildingObj)
@@ -53,5 +56,23 @@ public class UpgradeUI : MonoBehaviour
             Destroy(uiPrefab.gameObject);
             activeUpgradeButtons.Remove(buildingObj);
         }
+        UpdatePlaceholders();
     }
+
+    public void UpdatePlaceholders()
+    {
+        
+        // Check if income container has any children (ignoring disabled objects if any)
+        int incomeCount = 0;
+        if (content != null)
+        {
+            foreach (Transform child in content)
+            {
+                if (child.gameObject.activeSelf) incomeCount++;
+            }
+        }
+            
+        if (PlaceholderText != null)
+            PlaceholderText.SetActive(incomeCount == 0);
+        }
 }
