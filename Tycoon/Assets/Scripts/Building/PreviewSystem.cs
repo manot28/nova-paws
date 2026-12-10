@@ -76,10 +76,7 @@ public class PreviewSystem : MonoBehaviour
 
     private void MoveCursor(Vector3 pos)
     {
-        Vector3 offset = new Vector3(
-        currentSize.x * 0.3f,
-        currentSize.y * 0.3f,
-        0);
+        Vector3 offset = new Vector3(currentSize.x * 0.3f, currentSize.y * 0.3f, 0);
         cellIndicator.transform.position = pos + offset;
     }
 

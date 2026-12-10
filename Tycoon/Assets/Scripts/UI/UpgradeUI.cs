@@ -9,7 +9,6 @@ public class UpgradeUI : MonoBehaviour
 
     [SerializeField] private GameObject PlaceholderText;
 
-    // Direct mapping of World Building GameObjects to their UI Elements
     private Dictionary<GameObject, UpgradePrefabUI> activeUpgradeButtons = new();
 
     private void Start()
@@ -36,7 +35,6 @@ public class UpgradeUI : MonoBehaviour
 
         BuildingIncomeController incomeController = buildingObj.GetComponent<BuildingIncomeController>();
 
-        // Only add buildings that generate income
         if (incomeController != null && incomeController.Data != null && incomeController.Data.GeneratesIncome)
         {
             UpgradePrefabUI buttonInstance = Instantiate(buttonPref, content);
@@ -62,7 +60,6 @@ public class UpgradeUI : MonoBehaviour
     public void UpdatePlaceholders()
     {
         
-        // Check if income container has any children (ignoring disabled objects if any)
         int incomeCount = 0;
         if (content != null)
         {

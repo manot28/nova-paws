@@ -36,6 +36,11 @@ public class GameController : MonoBehaviour
         RefreshMoneyUI();
     }
 
+    private void Update()
+    {
+        moneyRsText.text = NumberFormatting.FormatNumber(MoneyRs);
+        moneyCsText.text = NumberFormatting.FormatNumber(MoneyCh);
+    }
     private void OnMouseDown()
     {
         if (!clickable)

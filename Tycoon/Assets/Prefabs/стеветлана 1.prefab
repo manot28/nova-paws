@@ -5038,6 +5038,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3258292818457814564}
   - component: {fileID: 8561762254533982065}
+  - component: {fileID: 843958887216355992}
   m_Layer: 0
   m_Name: "\u0441\u0442\u0435\u0432\u0435\u0442\u043B\u0430\u043D\u0430 1"
   m_TagString: Untagged
@@ -5079,6 +5080,28 @@ MonoBehaviour:
   shadow: {fileID: 6495880558545670829}
   anim: {fileID: 7936971764385711617}
   text: {fileID: 259922616712484027}
+--- !u!95 &843958887216355992
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4046435577400154511}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 1f55bbb8a54231149bba34b15b0a38c5, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &6075710920991241822
 GameObject:
   m_ObjectHideFlags: 0

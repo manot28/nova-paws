@@ -78,20 +78,12 @@ public class BuildingUI : MonoBehaviour
 
     private void CreateButton(ObjectData obj, int amount)
     {
-        Transform parent = obj.GeneratesIncome
-            ? incomeContent
-            : nonIncomeContent;
+        Transform parent = obj.GeneratesIncome? incomeContent: nonIncomeContent;
 
         if (parent == null || buttonPref == null)
             return;
 
         BuildingButtonUI button = Instantiate(buttonPref, parent);
-
-        button.Setup(
-            obj.ID,
-            obj.spriteIcon,
-            obj.Name,
-            amount
-        );
+        button.Setup(obj.ID,obj.spriteIcon,obj.Name,amount);
     }
 }

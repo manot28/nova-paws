@@ -13,6 +13,32 @@ MonoBehaviour:
   m_Name: New Obj Data Base SO
   m_EditorClassIdentifier: Assembly-CSharp::ObjDataBaseSO
   objectsData:
+  - Name: Laboratory
+    ID: 1
+    Size: {x: 2, y: 1}
+    Prefab: {fileID: 4046435577400154511, guid: c2e86001aaed5f3498c3d38e6cf1904f, type: 3}
+    GeneratesIncome: 1
+    BaseIncome: 15
+    spriteIcon: {fileID: -7145571646331108163, guid: 72c9bbb2bd8a83f4e93fb1b16f3b28ff, type: 3}
+    BuyCost: 200
+    UnlockBaseLevel: 1
+    MaxLevel: 10
+    UpgradeCost: 120
+    IncomeMultiplier: 1.5
+    MaxCountPerBaseLevel: 0100000001000000020000000200000002000000020000000300000003000000030000000400000004000000040000000500000005000000060000000600000007000000
+  - Name: Drill
+    ID: 3
+    Size: {x: 2, y: 2}
+    Prefab: {fileID: 4046435577400154511, guid: d01b6c5cc5008c7468440aabb7592564, type: 3}
+    GeneratesIncome: 1
+    BaseIncome: 25
+    spriteIcon: {fileID: -3824124159647897544, guid: 0cecd6b5a49a4044590afd9250fbacb7, type: 3}
+    BuyCost: 400
+    UnlockBaseLevel: 4
+    MaxLevel: 10
+    UpgradeCost: 120
+    IncomeMultiplier: 2.2
+    MaxCountPerBaseLevel: 0100000001000000020000000500000007000000
   - Name: Floor
     ID: 0
     Size: {x: 1, y: 1}
@@ -25,20 +51,7 @@ MonoBehaviour:
     MaxLevel: 10
     UpgradeCost: 100
     IncomeMultiplier: 1.5
-    MaxCountPerBaseLevel: 0a0000000a0000000a000000
-  - Name: Laboratory
-    ID: 1
-    Size: {x: 2, y: 1}
-    Prefab: {fileID: 4046435577400154511, guid: c2e86001aaed5f3498c3d38e6cf1904f, type: 3}
-    GeneratesIncome: 1
-    BaseIncome: 15
-    spriteIcon: {fileID: -7145571646331108163, guid: 72c9bbb2bd8a83f4e93fb1b16f3b28ff, type: 3}
-    BuyCost: 200
-    UnlockBaseLevel: 1
-    MaxLevel: 10
-    UpgradeCost: 100
-    IncomeMultiplier: 1.5
-    MaxCountPerBaseLevel: 0100000001000000020000000500000007000000
+    MaxCountPerBaseLevel: 0a000000
   - Name: Cat
     ID: 2
     Size: {x: 1, y: 1}
@@ -51,18 +64,5 @@ MonoBehaviour:
     MaxLevel: 10
     UpgradeCost: 100
     IncomeMultiplier: 2.2
-    MaxCountPerBaseLevel: 0a0000000a0000000a000000
-  - Name: Drill
-    ID: 3
-    Size: {x: 2, y: 2}
-    Prefab: {fileID: 4046435577400154511, guid: d01b6c5cc5008c7468440aabb7592564, type: 3}
-    GeneratesIncome: 1
-    BaseIncome: 25
-    spriteIcon: {fileID: -3824124159647897544, guid: 0cecd6b5a49a4044590afd9250fbacb7, type: 3}
-    BuyCost: 500
-    UnlockBaseLevel: 4
-    MaxLevel: 10
-    UpgradeCost: 100
-    IncomeMultiplier: 2.2
-    MaxCountPerBaseLevel: 0100000001000000020000000500000007000000
-  GlobalMaxLevelPerBaseLevel: 010000000200000004000000040000000500000005000000070000000700000008000000080000000a0000000c000000
+    MaxCountPerBaseLevel: 0a000000
+  GlobalMaxLevelPerBaseLevel: 0000000001000000020000000200000003000000040000000400000005000000050000000700000008000000080000000a0000000b000000

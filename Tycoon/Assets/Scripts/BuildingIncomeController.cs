@@ -7,7 +7,7 @@ public class BuildingIncomeController : MonoBehaviour
     private ObjectData data;
     private int currentLvl = 1;
     public int CurrentLvl => currentLvl;
-    private float timeRemain = 6f;
+    private float timeRemain;
 
     [SerializeField] private bool isLab;
     public bool IsLab => isLab;
@@ -17,10 +17,14 @@ public class BuildingIncomeController : MonoBehaviour
     [SerializeField] private ParticleSystem anim;
     [SerializeField] private TextMeshProUGUI text;
 
+    private Animator animator;
     public void Initialize(ObjectData buildingData)
     {
+        if (IsLab) timeRemain = 4f;
+        else timeRemain = 6f;
         data = buildingData;
         if (shadow != null) shadow.SetActive(true);
+        animator = GetComponent<Animator>();
     }
 
     private void Update()
@@ -31,7 +35,7 @@ public class BuildingIncomeController : MonoBehaviour
             return;
 
         timeRemain -= Time.deltaTime;
-        TimeSpan timeSpan = TimeSpan.FromSeconds(timeRemain);
+        TimeSpan timeSpan = TimeSpan.FromSeconds(timeRemain +1);
         string formattedTime = timeSpan.ToString(@"m\:ss");
         text.text = "0:0" + formattedTime;
         if (timeRemain <= 0f)
@@ -40,20 +44,22 @@ public class BuildingIncomeController : MonoBehaviour
             if (isLab) GameController.Instance.AddMoneyRs(income);
             else GameController.Instance.AddMoneyCh(income);
             anim.Play();
-            timeRemain = 6f;
+            if(animator) animator.SetTrigger("Run");
+            if (IsLab) timeRemain = 4f;
+            else timeRemain = 6f;
         }
     }
 
     public int GetCurrentIncome()
     {
         if (data == null) return 0;
-        return Mathf.RoundToInt(data.BaseIncome * Mathf.Pow(data.IncomeMultiplier, currentLvl - 1));
+        return Mathf.RoundToInt(data.BaseIncome * Mathf.Pow(3.2f, currentLvl - 1));
     }
 
     public int GetUpgradeCost()
     {
         if (data == null) return 0;
-        return Mathf.RoundToInt(data.UpgradeCost * Mathf.Pow(data.IncomeMultiplier, currentLvl - 1));
+        return Mathf.RoundToInt(data.UpgradeCost * Mathf.Pow(3.5f, currentLvl - 1));
     }
 
     public bool Upgrade()
@@ -82,17 +88,10 @@ public class BuildingIncomeController : MonoBehaviour
         Debug.Log("Not enough money to upgrade!");
         return false;
     }
-
-    private void OnDestroy()
+    public void LoadLevel(int level)
     {
-        // If the game is quitting, don't refund money
-        if (!gameObject.scene.isLoaded) return;
+        currentLvl = Mathf.Max(1, level);
 
-        if (Data != null)
-        {
-            int refund = Data.BuyCost / 2;
-            GameController.Instance.AddMoneyCh(refund);
-            GameManager.Instance.SellObject(data.ID);
-        }
+        Debug.Log($"BUILDING: Restored level {currentLvl}");
     }
 }

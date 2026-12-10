@@ -6,7 +6,7 @@ public class PlacementSystem : MonoBehaviour
     // Updated events to broadcast the GameObject placed or removed
     public event Action<GameObject> OnObjectPlacedInWorld;
     public event Action<GameObject> OnObjectRemovedFromWorld;
-
+    public bool IsReady { get; private set; }
     [SerializeField] private PointerInput pInput;
     [SerializeField] private Grid grid;
     [SerializeField] private ObjDataBaseSO database;
@@ -32,6 +32,7 @@ public class PlacementSystem : MonoBehaviour
         floorData = new();
         furnData = new();
         StopPlacement();
+        IsReady = true;
     }
 
     [Header("Grid Boundaries")]
@@ -76,6 +77,13 @@ public class PlacementSystem : MonoBehaviour
         if (success && isPlacing)
         {
             GameManager.Instance.UseObj(currentObjID);
+            int placedIndex = objPlacer.GetLastPlacedIndex();
+
+            objPlacer.RegisterPlacement(
+                placedIndex,
+                currentObjID,
+                currentPreviewGridPos
+            );
             GameObject placedObject = objPlacer.GetLastPlacedObject();
             if (placedObject != null)
             {
@@ -89,10 +97,21 @@ public class PlacementSystem : MonoBehaviour
 
     private void OnBuildingRemoved(GameObject removedObj)
     {
-        if (removedObj != null)
+        if (removedObj == null)
+            return;
+
+        BuildingIncomeController income =
+            removedObj.GetComponent<BuildingIncomeController>();
+
+        if (income != null && income.Data != null)
         {
-            OnObjectRemovedFromWorld?.Invoke(removedObj);
+            ObjectData data = income.Data;
+
+            GameController.Instance.AddMoneyCh(data.BuyCost / 2);
+            GameManager.Instance.SellObject(data.ID);
         }
+
+        OnObjectRemovedFromWorld?.Invoke(removedObj);
     }
 
     public void CancelPlacement()
@@ -132,4 +151,107 @@ public class PlacementSystem : MonoBehaviour
             }
         }
     }
+
+
+    public void RestoreBuildings(SaveData data)
+    {
+        if (!IsReady)
+        {
+            Debug.LogError("Cannot restore: Grid is not ready!");
+            return;
+        }
+
+        if (data.placedBuildings == null)
+            return;
+
+        foreach (SavedBuildingData saved in data.placedBuildings)
+        {
+            ObjectData buildingData = database.objectsData.Find(
+                obj => obj.ID == saved.buildingId
+            );
+
+            if (buildingData == null || buildingData.Prefab == null)
+            {
+                Debug.LogWarning(
+                    $"Missing building ID {saved.buildingId}"
+                );
+                continue;
+            }
+
+            Vector3Int gridPos = new Vector3Int(
+                saved.gridX,
+                saved.gridY,
+                saved.gridZ
+            );
+
+            GridData selectedData = buildingData.ID == 0
+                ? floorData
+                : furnData;
+
+            if (!selectedData.CanPlaceObjAt(
+                gridPos, buildingData.Size))
+            {
+                Debug.LogWarning(
+                    $"Cannot restore building {saved.buildingId} " +
+                    $"at {gridPos}: cells occupied."
+                );
+                continue;
+            }
+
+            // Create the building without spending inventory
+            int index = objPlacer.PlaceObject(
+                buildingData.Prefab,
+                grid.CellToWorld(gridPos),
+                buildingData
+            );
+
+            // Rebuild grid occupancy
+            selectedData.AddObjAt(
+                gridPos,
+                buildingData.Size,
+                buildingData.ID,
+                index
+            );
+
+            // Register for future saving
+            objPlacer.RegisterPlacement(
+                index,
+                buildingData.ID,
+                gridPos
+            );
+
+            GameObject restoredObject =
+    objPlacer.GetLastPlacedObject();
+
+            if (restoredObject != null)
+            {
+                BuildingIncomeController income =
+                    restoredObject.GetComponent<BuildingIncomeController>();
+
+                if (income != null)
+                {
+                    income.LoadLevel(saved.buildingLevel);
+                }
+
+                // NEW: Notify UI about restored building
+                OnObjectPlacedInWorld?.Invoke(restoredObject);
+            }
+
+            GameManager.Instance.RegisterRestoredBuilding(
+                buildingData.ID
+            );
+        }
+
+        Debug.Log("Finished restoring placed buildings!");
+    }
+    public void CollectBuildings(SaveData data)
+    {
+        objPlacer.CollectBuildings(data);
+    }
+
+    public void ClearAllBuildings()
+    {
+        objPlacer.ClearAllBuildings();
+    }
+
 }

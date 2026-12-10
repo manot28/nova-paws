@@ -21,6 +21,7 @@ public class ShopButtonPrefab : MonoBehaviour
 
         buyButton.onClick.RemoveAllListeners();
         buyButton.onClick.AddListener(() => BuyObj(data.ID));
+        costText.text = NumberFormatting.FormatNumber(data.BuyCost);
     }
 
     public void BuyObj(int id)
@@ -32,28 +33,23 @@ public class ShopButtonPrefab : MonoBehaviour
 
         if (manager == null || controller == null)
         {
-            Debug.LogError("Shop: Missing GameManager or GameController!");
+            Debug.LogError("Shop - Missing GameManager or GameController");
             return;
         }
 
         if (!manager.CanBuildObject(id))
         {
-            Debug.LogWarning($"Shop: Building {id} limit reached!");
+            Debug.LogWarning($"Shop - Building {id} limit reached");
             return;
         }
 
         if (!controller.TrySpendMoney(currentData.BuyCost, true))
         {
-            Debug.LogWarning("Shop: Not enough cheese!");
+            Debug.LogWarning("Shop - Not enough cheese");
             return;
         }
 
         manager.UnlockObj(id);
-
-        Debug.Log(
-            $"SHOP: Purchased ID {id}. " +
-            $"Inventory amount = {manager.GetObjAmount(id)}"
-        );
     }
 
 

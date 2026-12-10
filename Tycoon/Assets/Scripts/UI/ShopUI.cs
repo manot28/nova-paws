@@ -5,14 +5,13 @@ public class ShopUI : MonoBehaviour
     [SerializeField] private ObjDataBaseSO database;
 
     [Header("Tab Containers")]
-    [SerializeField] private Transform incomeContent;    // Container for GeneratesIncome == true
-    [SerializeField] private Transform nonIncomeContent; // Container for GeneratesIncome == false
+    [SerializeField] private Transform incomeContent;    
+    [SerializeField] private Transform nonIncomeContent;
 
     [SerializeField] private ShopButtonPrefab shopButtonPref;
 
     private void OnEnable()
     {
-        // Listen to BaseManager's upgrade event to dynamically reveal new shop items!
         if (BaseManager.Instance != null)
         {
             BaseManager.Instance.OnBaseUpgraded += HandleBaseUpgraded;
@@ -36,7 +35,6 @@ public class ShopUI : MonoBehaviour
 
     private void RefreshShop()
     {
-        // Clear old shop buttons
         if (incomeContent != null)
         {
             foreach (Transform child in incomeContent)
@@ -50,8 +48,6 @@ public class ShopUI : MonoBehaviour
         }
 
         int currentBaseLevel = BaseManager.Instance.CurrentBaseLevel;
-
-        // Instantiate shop buttons for objects unlocked at or below the current Base Level
         foreach (ObjectData obj in database.objectsData)
         {
             if (currentBaseLevel >= obj.UnlockBaseLevel)

@@ -16,10 +16,7 @@ public class PointerInput : MonoBehaviour
             OnExit?.Invoke();
     }
 
-    public bool IsPointerOverUI()
-        => EventSystem.current.IsPointerOverGameObject();
-
-
+    public bool IsPointerOverUI() => EventSystem.current.IsPointerOverGameObject();
 
     public Vector3 GetSelectedMapPos()
     {

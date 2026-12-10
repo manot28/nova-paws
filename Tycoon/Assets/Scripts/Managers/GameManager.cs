@@ -6,11 +6,7 @@ using System;
 public class GameManager : MonoBehaviour
 {
     [SerializeField] private ObjDataBaseSO database;
-
-    // Unplaced inventory
     private Dictionary<int, int> objInventoryAmount = new();
-
-    // Total owned objects: inventory + placed
     private Dictionary<int, int> totalObjCount = new();
 
     public event Action<int> OnObjectAmountChanged;
@@ -41,14 +37,14 @@ public class GameManager : MonoBehaviour
     public void SetBaseLevel(int newLevel)
     {
         currentBaseLevel = newLevel;
-        Debug.Log("GameManager successfully updated to Base Level: " + currentBaseLevel);
+        Debug.Log("updated Base Level " + currentBaseLevel);
     }
 
     public void UnlockObj(int id)
     {
         if (!CanBuildObject(id))
         {
-            Debug.LogWarning("Building limit reached for ID: " + id);
+            Debug.LogWarning(" limit reached for ID " + id);
             return;
         }
 
@@ -108,15 +104,10 @@ public class GameManager : MonoBehaviour
 
     public int GetGlobalMaxLevelForCurrentBase()
     {
-        if (database.GlobalMaxLevelPerBaseLevel == null ||
-            database.GlobalMaxLevelPerBaseLevel.Length == 0)
+        if (database.GlobalMaxLevelPerBaseLevel == null || database.GlobalMaxLevelPerBaseLevel.Length == 0)
             return 2;
 
-        int levelIndex = Mathf.Clamp(
-            currentBaseLevel - 1,
-            0,
-            database.GlobalMaxLevelPerBaseLevel.Length - 1
-        );
+        int levelIndex = Mathf.Clamp(currentBaseLevel - 1, 0, database.GlobalMaxLevelPerBaseLevel.Length - 1);
 
         return database.GlobalMaxLevelPerBaseLevel[levelIndex];
     }
@@ -125,26 +116,16 @@ public class GameManager : MonoBehaviour
     {
         ObjectData data = database.objectsData.Find(x => x.ID == id);
 
-        if (data == null ||
-            data.MaxCountPerBaseLevel == null ||
-            data.MaxCountPerBaseLevel.Length == 0)
+        if (data == null || data.MaxCountPerBaseLevel == null || data.MaxCountPerBaseLevel.Length == 0)
             return false;
 
-        int levelIndex = Mathf.Clamp(
-            currentBaseLevel - 1,
-            0,
-            data.MaxCountPerBaseLevel.Length - 1
-        );
+        int levelIndex = Mathf.Clamp(currentBaseLevel - 1, 0, data.MaxCountPerBaseLevel.Length - 1);
 
         int maxAllowed = data.MaxCountPerBaseLevel[levelIndex];
         int currentTotalCount = GetTotalObjCount(id);
 
-        Debug.Log(
-            $"Checking Limit for ID {id}: " +
-            $"Base Level = {currentBaseLevel}, " +
-            $"Max Allowed = {maxAllowed}, " +
-            $"Current Total = {currentTotalCount}"
-        );
+        Debug.Log($"Limit for ID {id} " +$"Base Level {currentBaseLevel}, " +
+            $"Max Allowed {maxAllowed}, " + $"Current Total {currentTotalCount}");
 
         return currentTotalCount < maxAllowed;
     }
@@ -157,18 +138,7 @@ public class GameManager : MonoBehaviour
             totalObjCount[id]--;
         }
 
-        if (objInventoryAmount.ContainsKey(id) &&
-            objInventoryAmount[id] > 0)
-        {
-            objInventoryAmount[id]--;
-        }
-
         OnObjectAmountChanged?.Invoke(id);
-
-        Debug.Log(
-            $"Sold object ID {id}. " +
-            $"New Total Count: {GetTotalObjCount(id)}"
-        );
     }
     public void CollectInventory(SaveData data)
     {
@@ -176,17 +146,12 @@ public class GameManager : MonoBehaviour
 
         foreach (var item in objInventoryAmount)
         {
-            data.inventory.Add(new SavedInventoryItem
-            {
-                id = item.Key,
-                amount = item.Value
-            });
+            data.inventory.Add(new SavedInventoryItem{id = item.Key,amount = item.Value});
         }
     }
 
     public void RestoreInventory(SaveData data)
     {
-        // Reset inventory before restoring
         foreach (ObjectData obj in database.objectsData)
         {
             objInventoryAmount[obj.ID] = 0;
@@ -207,11 +172,29 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        // Notify the building UI
         foreach (ObjectData obj in database.objectsData)
         {
             OnObjectAmountChanged?.Invoke(obj.ID);
         }
     }
+    public void RegisterRestoredBuilding(int id)
+    {
+        if (!totalObjCount.ContainsKey(id))
+            totalObjCount[id] = 0;
 
+        totalObjCount[id]++;
+
+        OnObjectAmountChanged?.Invoke(id);
+    }
+    public bool HasCompletedTutorial { get; set; } = false;
+
+    public void CollectTutorialData(SaveData data)
+    {
+        data.hasCompletedTutorial = HasCompletedTutorial;
+    }
+
+    public void RestoreTutorialData(SaveData data)
+    {
+        HasCompletedTutorial = data.hasCompletedTutorial;
+    }
 }

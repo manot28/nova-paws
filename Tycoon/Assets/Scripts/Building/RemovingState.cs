@@ -52,7 +52,6 @@ public class RemovingState : iBuildingState
 
         selectedData.RemoveObjectAt(gridPos);
 
-        // Remove and receive reference back
         GameObject destroyedObj = ObjectPlacer.RemoveObjectAt(gameObjectIndex);
         if (destroyedObj != null)
         {

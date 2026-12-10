@@ -12,16 +12,24 @@ public class UpgradePrefabUI : MonoBehaviour
     private BuildingIncomeController targetBuilding;
     public BuildingIncomeController TargetBuilding => targetBuilding;
 
+
     public void Setup(BuildingIncomeController building)
     {
         targetBuilding = building;
+
+        if (BaseManager.Instance != null)
+        {
+            BaseManager.Instance.OnBaseUpgraded -= RefreshUI;
+            BaseManager.Instance.OnBaseUpgraded += RefreshUI;
+        }
+
         RefreshUI();
 
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(OnButtonClicked);
     }
 
-    public void RefreshUI()
+    private void RefreshUI(int newBaseLevel = 0)
     {
         if (targetBuilding == null || targetBuilding.Data == null) return;
 
@@ -48,6 +56,9 @@ public class UpgradePrefabUI : MonoBehaviour
 
             if (button != null) button.interactable = true;
         }
+
+        incomeText.text = NumberFormatting.FormatNumber(targetBuilding.GetCurrentIncome());
+        upgradeCostText.text = NumberFormatting.FormatNumber(targetBuilding.GetUpgradeCost());
     }
 
     private void OnButtonClicked()

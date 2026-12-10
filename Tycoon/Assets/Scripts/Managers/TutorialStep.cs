@@ -10,9 +10,9 @@ public class TutorialStep
     public enum StepType { SingleClickButton, EarnMoneyMilestone, RuntimeSpawnedButton }
     public StepType stepType;
 
-    [Header("For Single Click Button")]
+    [Header(" Single Click Button")]
     public Button targetButton;
 
-    [Header("For Earn Money Milestone")]
+    [Header(" Earn Money Milestone")]
     public int targetMoneyGoal = 100;
 }

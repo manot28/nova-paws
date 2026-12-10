@@ -39,7 +39,7 @@ public class BaseManager : MonoBehaviour
             baseUpgradeCostsRs == null ||
             costIndex >= baseUpgradeCostsRs.Length)
         {
-            Debug.Log("Base is already at max level or upgrade costs are not defined!");
+            Debug.Log("Base is  at max level");
             return;
         }
 
@@ -47,7 +47,7 @@ public class BaseManager : MonoBehaviour
         {
             currentBaseLevel++;
 
-            Debug.Log("SUCCESSFULLY UPGRADED! New Base Level is now: " + currentBaseLevel);
+            Debug.Log("New Base Level is now" + currentBaseLevel);
 
             if (GameManager.Instance != null)
             {
@@ -59,7 +59,7 @@ public class BaseManager : MonoBehaviour
         }
         else
         {
-            Debug.Log("Not enough resources to upgrade the Base!");
+            Debug.Log("Not enough resources to upgrade Base");
         }
     }
     public void LoadBaseLevel(int level)

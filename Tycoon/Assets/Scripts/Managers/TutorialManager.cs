@@ -22,19 +22,16 @@ public class TutorialManager : MonoBehaviour
     private Dictionary<Button, int> originalSiblingIndices = new Dictionary<Button, int>();
 
     [SerializeField] private List<Button> buttons;
-    private int ISCOMPLETED = 0;
 
     private void Start()
     {
-        // 1. Check if the tutorial was already completed in the save file
-        if (PlayerPrefs.GetInt("ISCOMPLETED") == 1)
+        if (GameManager.Instance != null && GameManager.Instance.HasCompletedTutorial)
         {
             if (tutorialCanvasObject != null) tutorialCanvasObject.SetActive(false);
             Destroy(gameObject);
             return;
         }
 
-        // Cache original button locations
         foreach (var step in steps)
         {
             if (step.targetButton != null && !originalParents.ContainsKey(step.targetButton))
@@ -47,9 +44,7 @@ public class TutorialManager : MonoBehaviour
 
         foreach (Button but in buttons)
         {
-            but.onClick.AddListener(() => {
-                tutorialCanvasObject.SetActive(true);
-            });
+            but.onClick.AddListener(() => {tutorialCanvasObject.SetActive(true);});
         }
     }
 
@@ -180,8 +175,17 @@ public class TutorialManager : MonoBehaviour
         tutorialCanvasObject.SetActive(false);
         if (spotlightRing != null) spotlightRing.gameObject.SetActive(false);
 
-        Debug.Log("Tutorial Completed!");
-        PlayerPrefs.SetInt("ISCOMPLETED", 1);
+        Debug.Log("Tutorial Complete");
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.HasCompletedTutorial = true;
+        }
+
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.SaveGame();
+        }
+
         Destroy(gameObject);
     }
 }

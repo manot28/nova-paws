@@ -11,9 +11,8 @@ public class PlacementState : iBuildingState
     GridData floorData;
     GridData furnData;
     ObjectPlacer ObjectPlacer;
-    private Collider2D gridBoundaryCollider; // Store the collider reference
+    private Collider2D gridBoundaryCollider; 
 
-    // Add the collider parameter to the constructor
     public PlacementState(
                           int iD,
                           Grid grid,
@@ -22,7 +21,7 @@ public class PlacementState : iBuildingState
                           GridData floorData,
                           GridData furnData,
                           ObjectPlacer objectPlacer,
-                          Collider2D gridBoundaryCollider) // <--- Added here
+                          Collider2D gridBoundaryCollider) 
     {
         ID = iD;
         this.grid = grid;
@@ -31,7 +30,7 @@ public class PlacementState : iBuildingState
         this.floorData = floorData;
         this.furnData = furnData;
         ObjectPlacer = objectPlacer;
-        this.gridBoundaryCollider = gridBoundaryCollider; // <--- Assigned here
+        this.gridBoundaryCollider = gridBoundaryCollider; 
 
         selectedObjIndex = dataBase.objectsData.FindIndex(data => data.ID == ID);
         if (selectedObjIndex > -1)
@@ -61,10 +60,7 @@ public class PlacementState : iBuildingState
             dataBase.objectsData[selectedObjIndex]);
 
         GridData selectedData = dataBase.objectsData[selectedObjIndex].ID == 0 ? floorData : furnData;
-        selectedData.AddObjAt(gridPos,
-            dataBase.objectsData[selectedObjIndex].Size,
-            dataBase.objectsData[selectedObjIndex].ID,
-            index);
+        selectedData.AddObjAt(gridPos,dataBase.objectsData[selectedObjIndex].Size,dataBase.objectsData[selectedObjIndex].ID,index);
 
         previewSystem.UpdatePos(grid.CellToWorld(gridPos), false);
         return true;
@@ -75,13 +71,11 @@ public class PlacementState : iBuildingState
         Vector2Int size = dataBase.objectsData[selectedObjIndex].Size;
         Vector3 worldPos = grid.CellToWorld(gridPos);
 
-        // Check if the target position is outside your non-square collider
         if (gridBoundaryCollider != null && !gridBoundaryCollider.OverlapPoint(worldPos))
         {
-            return false; // Turns the preview red if outside the custom shape!
+            return false; 
         }
 
-        // Check if space is already occupied by another building
         GridData selectedData = dataBase.objectsData[selectedObjIndex].ID == 0 ? floorData : furnData;
         return selectedData.CanPlaceObjAt(gridPos, size);
     }
